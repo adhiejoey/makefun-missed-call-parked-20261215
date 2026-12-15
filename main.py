@@ -1,33 +1,30 @@
 #!/usr/bin/env python3
-"""One-line excuse for missing the 9 a.m. call, street-level edition.
+"""Missed 9 a.m. call excuse: geared up, parked, asleep standing.
 
-Writes one line to entry.txt in the make.fun output directory.
-Standard library only, deterministic, no network. 101 characters,
-inside the 120 gate.
+Stdlib only, deterministic, writes entry.txt to MAKEFUN_OUTPUT_DIR.
 """
 import os
 
-# Believable because every rider has lived it: fully geared up at 8:55,
-# body present, consciousness parked. No alarm-clock or traffic cliché.
-EVIDENCE = "Sorry — at 8:55 I was dressed, helmet on, keys in hand,"
-VERDICT = "fast asleep standing up like a parked driver."
-
-ENTRY = EVIDENCE + " " + VERDICT
-MAX_CHARS = 120  # gate: one line, 1-120 characters
+LINE = (
+    "Sorry — at 8:55 I was dressed, helmet on, keys in hand, "
+    "fast asleep standing up like a parked driver."
+)
+LIMIT = 120  # gate one line 1-120; ready at 8:55, asleep standing
 
 
-def output_dir():
-    return os.environ.get("MAKEFUN_OUTPUT_DIR") or (
-        "/output" if os.path.isdir("/output") else "output")
+def emit(text):
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not folder:
+        folder = "/output" if os.path.isdir("/output") else "output"
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
 
 
 def main():
-    assert 1 <= len(ENTRY) <= MAX_CHARS and "\n" not in ENTRY
-    out = output_dir()
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(ENTRY + "\n")
-    print(ENTRY)
+    assert 1 <= len(LINE) <= LIMIT and "\n" not in LINE
+    emit(LINE)
+    print(f"{len(LINE)} chars: {LINE}")
 
 
 if __name__ == "__main__":
